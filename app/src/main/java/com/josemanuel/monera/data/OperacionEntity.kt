@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName="operaciones")
-data class Operacion(
+data class OperacionEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val nombreCriptomoneda: String,
