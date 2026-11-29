@@ -10,7 +10,7 @@ import androidx.room.RoomDatabase
 abstract class MoneraDatabase : RoomDatabase() {
 
     //Toda clase abstracta debe tener su método abstracto que es peliculaDao(). Se va a encargar de exponer el objeto de acceso a datos al resto de capas
-    abstract fun peliculaDao(): OperacionDao
+    abstract fun operacionDao(): OperacionDao
 
     companion object {
         @Volatile //Hace que todos los hilos vean siempre el valor real y actualizado de INSTANCE, para que ningún hilo crea que siga siendo null la base de datos y creen una segunda base de datos
