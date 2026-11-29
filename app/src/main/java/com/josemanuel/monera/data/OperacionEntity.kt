@@ -8,9 +8,9 @@ data class OperacionEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val nombreCriptomoneda: String,
-    val cantidad: Double,
+    val importeEuros: Double,
     val precioUnidad: Double,
     val fecha: Long,
     val esVenta: Boolean,
-    val totalOperacion: Double
+    val totalUnidades: Double
 )

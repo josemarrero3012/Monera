@@ -25,4 +25,9 @@ interface OperacionDao {
 
     @Delete
     suspend fun eliminar(operacion: OperacionEntity)
+
+    //Necesito una consulta por ID para poder ver el detalle de cada operación
+    @Query("select * from operaciones where id = :id")
+    //Importante, como devuelve un Flow, no necesita corrutina para crearse
+    fun abrirDetalle(id: Int): Flow<OperacionEntity?> //Tiene que devolver un flow, para que si cambio una operación se actualice solo.
 }

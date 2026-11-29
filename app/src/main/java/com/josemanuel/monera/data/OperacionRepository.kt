@@ -19,4 +19,8 @@ class OperacionRepository(private val dao: OperacionDao){
     suspend fun eliminar(operacion: OperacionEntity) {
         dao.eliminar(operacion)
     }
+
+    fun abrirDetalle(id: Int): Flow<OperacionEntity?> {
+        return dao.abrirDetalle(id)
+    }
 }
