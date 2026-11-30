@@ -1,0 +1,23 @@
+package com.josemanuel.monera.ui.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.List
+import androidx.compose.ui.graphics.vector.ImageVector
+
+sealed class Ruta(val path: String, val label: String, val icon: ImageVector) {
+
+    object ListaOperacionesScreen : Ruta (
+        path = "operaciones",
+        label = "Mis operaciones",
+        icon = Icons.Default.List
+    )
+
+    object FormularioNuevaOperacionScreen : Ruta (
+        path = "formulario",
+        label = "Nueva operación",
+        icon = Icons.Default.Add
+    )
+}

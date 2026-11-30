@@ -11,20 +11,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.josemanuel.monera.ui.screens.PantallaPrincipal
 import com.josemanuel.monera.ui.theme.MoneraTheme
+import com.josemanuel.monera.viewmodel.OperacionViewModel
+import com.josemanuel.monera.viewmodel.OperacionViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        //Contenedor de la aplicación
+        val app = application as MoneraApplication
+        val factory = OperacionViewModelFactory(app.repositorio)
+
         setContent {
             MoneraTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                val viewModel: OperacionViewModel = viewModel(factory = factory)
+                PantallaPrincipal(viewModel = viewModel)
             }
         }
     }
@@ -36,12 +41,4 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
         text = "Hello $name!",
         modifier = modifier
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MoneraTheme {
-        Greeting("Android")
-    }
 }

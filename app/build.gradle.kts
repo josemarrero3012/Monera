@@ -41,6 +41,10 @@ android {
 
 dependencies {
 
+    implementation("androidx.compose.material:material-icons-core")
+    implementation(libs.androidx.annotation)
+
+    implementation(libs.androidx.material3)
     // Componentes del ORM Room (Versión 2.8.5)
     val roomVersion = "2.8.5"
     implementation("androidx.room:room-runtime:$roomVersion")
