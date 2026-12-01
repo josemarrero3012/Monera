@@ -92,3 +92,7 @@ val TextoChip = Color(0xFF1B1B1F)         // texto encima de esos chips
 
 val VerdeGanancia = Color(0xFF2E7D32)     // balance positivo
 val RojoPerdida = Color(0xFFBA1A1A)       // balance negativo (mismo rojo que el error)
+
+// Texto/flecha del tipo de operación en la tarjeta de la lista (variante 1 del mockup)
+val ColorCompra = Color(0xFF2B5EA7)       // azul: dinero que entra en cripto
+val ColorVenta = Color(0xFF00796B)        // verde azulado: venta

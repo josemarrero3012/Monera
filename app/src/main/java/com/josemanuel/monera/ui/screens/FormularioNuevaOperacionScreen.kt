@@ -1,6 +1,9 @@
 package com.josemanuel.monera.ui.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,8 +11,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,20 +33,27 @@ import androidx.compose.ui.unit.dp
 import com.josemanuel.monera.viewmodel.OperacionViewModel
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import com.josemanuel.monera.data.Criptomoneda
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 @Composable
 fun FormularioNuevaOperacion(modifier: Modifier = Modifier, viewModel: OperacionViewModel) {
 
-    var nombreCriptomoneda by remember { mutableStateOf("")}
     var importeEuros by remember { mutableStateOf("")}
     var precioUnidad by remember { mutableStateOf("")}
     var fecha by remember { mutableStateOf("")}
     var esVenta by remember { mutableStateOf(false)}
+    var criptoSeleccionada by remember { mutableStateOf(Criptomoneda.entries.first())}
+    //entries es la lista de todos los valores del enum
+    var menuAbierto by remember { mutableStateOf(false) }
 
-    val formularioValido = nombreCriptomoneda.isNotBlank() && importeEuros.isNotBlank() && precioUnidad.isNotBlank()
+    val formularioValido = importeEuros.isNotBlank() && precioUnidad.isNotBlank()
 
     // CORREGIDO: "context" no existía. En Compose se obtiene con LocalContext.current
     // y lo necesita el Toast para saber en qué pantalla mostrarse.
@@ -47,15 +66,40 @@ fun FormularioNuevaOperacion(modifier: Modifier = Modifier, viewModel: Operacion
     ) {
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedTextField(
-            value = nombreCriptomoneda,
-            onValueChange = {nombreCriptomoneda = it },
-            label = { Text(text = "Nombre de la criptomoneda") },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
-        )
+        ExposedDropdownMenuBox(
+            expanded = menuAbierto,
+            onExpandedChange = { menuAbierto = it }
+        ) {
+            OutlinedTextField(
+                value = criptoSeleccionada.nombre,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Criptomoneda") },
+                leadingIcon = {
+                    LogoCripto(criptoSeleccionada, 28.dp)
+                },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuAbierto) },
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth()
+            )
+            ExposedDropdownMenu(
+                expanded = menuAbierto,
+                onDismissRequest = { menuAbierto = false }
+            ) {
+                Criptomoneda.entries.forEach { cripto ->
+                    DropdownMenuItem(
+                        leadingIcon = { LogoCripto(cripto) },
+                        text = { Text(cripto.nombre) },
+                        trailingIcon = { Text(cripto.simbolo) },
+                        onClick = {
+                            criptoSeleccionada = cripto
+                            menuAbierto = false
+                        }
+                    )
+                }
+            }
+        }
 
         Row (verticalAlignment = Alignment.CenterVertically) {
 
@@ -136,7 +180,7 @@ fun FormularioNuevaOperacion(modifier: Modifier = Modifier, viewModel: Operacion
                     Toast.makeText(context, "Revisa el importe, el precio y la fecha", Toast.LENGTH_SHORT).show()
                 } else {
                     viewModel.insertarOperacion(
-                        nombreCriptomoneda = nombreCriptomoneda,
+                        nombreCriptomoneda = criptoSeleccionada.name,
                         importeEuros = importe,
                         precioUnidad = precio,
                         fecha = fechaEnMilisegundos,
@@ -144,7 +188,6 @@ fun FormularioNuevaOperacion(modifier: Modifier = Modifier, viewModel: Operacion
                     )
                     Toast.makeText(context, "Operación guardada", Toast.LENGTH_SHORT).show()
                     // Vaciamos el formulario para poder meter otra operación
-                    nombreCriptomoneda = ""
                     importeEuros = ""
                     precioUnidad = ""
                     fecha = ""
@@ -157,6 +200,22 @@ fun FormularioNuevaOperacion(modifier: Modifier = Modifier, viewModel: Operacion
             // CORREGIDO: el Button necesita un contenido (su último bloque { }), si no da error.
             Text(text = "Guardar")
         }
+    }
+}
+
+// Composable LogoCripto: lo pedí a la IA para mostrar un "logo" provisional de cada cripto
+// en el selector. Dibuja un círculo con el color de la cripto y la inicial de su símbolo.
+// Lo saqué a una función propia para reutilizarlo en el campo, en cada opción de la lista
+// y en otras pantallas. Cuando tenga los logos oficiales, solo cambiaré su interior.
+@Composable
+fun LogoCripto(cripto: Criptomoneda, tamano: Dp = 32.dp) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(tamano)
+            .background(cripto.color, CircleShape)
+    ) {
+        Text(cripto.simbolo.first().toString(), color = Color.White, fontWeight = FontWeight.Bold)
     }
 }
 

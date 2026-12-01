@@ -83,7 +83,7 @@ fun MoneraApp(viewModel: OperacionViewModel) {
         },
         bottomBar = {
             NavigationBar {
-                listOf(Ruta.FormularioNuevaOperacionScreen, Ruta.ListaOperacionesScreen).forEach { ruta ->
+                listOf(Ruta.ListaOperacionesScreen, Ruta.FormularioNuevaOperacionScreen).forEach { ruta ->
                     NavigationBarItem(
                         selected = rutaActual == ruta.path,
                         // CORREGIDO: "icon" es un parámetro obligatorio de NavigationBarItem.

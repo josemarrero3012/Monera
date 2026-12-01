@@ -9,7 +9,9 @@ plugins {
 android {
     namespace = "com.josemanuel.monera"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
@@ -43,6 +45,7 @@ dependencies {
 
     implementation("androidx.compose.material:material-icons-core")
     implementation(libs.androidx.annotation)
+    implementation(libs.androidx.compose.foundation.layout)
 
     implementation(libs.androidx.material3)
     // Componentes del ORM Room (Versión 2.8.5)
