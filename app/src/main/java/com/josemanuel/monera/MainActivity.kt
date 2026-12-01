@@ -6,12 +6,25 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.josemanuel.monera.ui.navigation.Ruta
+import com.josemanuel.monera.ui.screens.FormularioNuevaOperacion
 import com.josemanuel.monera.ui.screens.PantallaPrincipal
 import com.josemanuel.monera.ui.theme.MoneraTheme
 import com.josemanuel.monera.viewmodel.OperacionViewModel
@@ -29,16 +42,89 @@ class MainActivity : ComponentActivity() {
         setContent {
             MoneraTheme {
                 val viewModel: OperacionViewModel = viewModel(factory = factory)
-                PantallaPrincipal(viewModel = viewModel)
+                // CORREGIDO: antes se llamaba directamente a PantallaPrincipal, así que
+                // MoneraApp (con la barra superior, la inferior y la navegación) nunca se mostraba.
+                MoneraApp(viewModel = viewModel)
             }
         }
     }
 }
 
+//Voy a montar la estructura principal de la interfaz que me recomendó la IA
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun MoneraApp(viewModel: OperacionViewModel) {
+
+    //Nos permite cambiar de pantalla
+    val navController = rememberNavController()
+
+    // Observamos en tiempo real qué destino está activo en la pila de navegación.
+    // Lo necesito antes de dibujar para saber qué título poner y qué pestaña marcar.
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val rutaActual = navBackStackEntry?.destination?.route
+
+    //Con esta varible voy a conseguir que el título sea visible al cambiar entre pantallas y vaya cambiando
+    val tituloPantalla = when (rutaActual) {
+        Ruta.FormularioNuevaOperacionScreen.path -> "Nueva operación"
+        Ruta.ListaOperacionesScreen.path -> "Mis operaciones"
+        else -> "Detalle de operación"
+    }
+
+    //La lista de operaciones vendrá de Room a través del ViewModel, y collectAsStateWithLifecycle convierte el StateFlow en estado de Compose.
+
+    val listaOperaciones by viewModel.listaOperaciones.collectAsStateWithLifecycle()
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(text = tituloPantalla) }
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                listOf(Ruta.FormularioNuevaOperacionScreen, Ruta.ListaOperacionesScreen).forEach { ruta ->
+                    NavigationBarItem(
+                        selected = rutaActual == ruta.path,
+                        // CORREGIDO: "icon" es un parámetro obligatorio de NavigationBarItem.
+                        // Usamos el icono y el texto que ya definimos en la sealed class Ruta.
+                        icon = { Icon(imageVector = ruta.icon, contentDescription = ruta.label) },
+                        label = { Text(text = ruta.label) },
+                        onClick = {
+                            // Evita navegar a la pestaña en la que ya estamos.
+                            if (rutaActual != ruta.path) {
+                                navController.navigate(ruta.path) {
+                                    // Vacía la pila hasta la pantalla inicial, guardando su estado.
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        saveState = true
+                                    }
+                                    // No apila copias de la misma pantalla.
+                                    launchSingleTop = true
+                                    // Recupera el estado (scroll, textos...) al volver.
+                                    restoreState = true
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        // CORREGIDO: Scaffold necesita un último bloque "content" con lo que va en el centro.
+        // innerPadding es el espacio que ocupan las barras; lo aplicamos para que el
+        // contenido no quede tapado por la TopAppBar ni por la NavigationBar.
+        NavHost(
+            navController = navController,
+            startDestination = Ruta.ListaOperacionesScreen.path,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            // Cada composable(ruta) indica qué pantalla se dibuja para esa ruta
+            composable(Ruta.ListaOperacionesScreen.path) {
+                PantallaPrincipal(viewModel = viewModel)
+            }
+            composable(Ruta.FormularioNuevaOperacionScreen.path) {
+                FormularioNuevaOperacion(viewModel = viewModel)
+            }
+        }
+    }
 }
