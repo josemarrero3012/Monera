@@ -19,14 +19,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.josemanuel.monera.ui.navigation.Ruta
+import com.josemanuel.monera.ui.screens.DetalleOperacionScreen
 import com.josemanuel.monera.ui.screens.FormularioNuevaOperacion
 import com.josemanuel.monera.ui.screens.PantallaPrincipal
 import com.josemanuel.monera.ui.theme.MoneraTheme
+import com.josemanuel.monera.viewmodel.DetalleOperacionViewModel
+import com.josemanuel.monera.viewmodel.DetalleOperacionViewModelFactory
 import com.josemanuel.monera.viewmodel.OperacionViewModel
 import com.josemanuel.monera.viewmodel.OperacionViewModelFactory
 
@@ -120,10 +126,39 @@ fun MoneraApp(viewModel: OperacionViewModel) {
         ) {
             // Cada composable(ruta) indica qué pantalla se dibuja para esa ruta
             composable(Ruta.ListaOperacionesScreen.path) {
-                PantallaPrincipal(viewModel = viewModel)
+                PantallaPrincipal(
+                    viewModel = viewModel,
+                    // Aquí SÍ se navega: construimos "detalle/5" con el id que nos avisa la lista
+                    onOperacionClick = { id ->
+                        navController.navigate(Ruta.DetalleScreen.crearRuta(id))
+                    }
+                )
             }
             composable(Ruta.FormularioNuevaOperacionScreen.path) {
                 FormularioNuevaOperacion(viewModel = viewModel)
+            }
+
+            // PANTALLA DE DETALLE: ruta con parámetro "detalle/{operacionId}"
+            composable(
+                route = Ruta.DetalleScreen.path,
+                // Declaramos el parámetro: su nombre tiene que ser IGUAL que el de las llaves
+                // de la ruta, y le decimos que es un número entero (IntType)
+                arguments = listOf(navArgument("operacionId") { type = NavType.IntType })
+            ) { backStackEntry ->
+                // Sacamos el id de la ruta. Si por lo que sea no llega, usamos 0
+                val id = backStackEntry.arguments?.getInt("operacionId") ?: 0
+
+                // El ViewModel de detalle necesita el repositorio, que está en MoneraApplication
+                val app = LocalContext.current.applicationContext as MoneraApplication
+                val detalleViewModel: DetalleOperacionViewModel =
+                    viewModel(factory = DetalleOperacionViewModelFactory(app.repositorio))
+
+                DetalleOperacionScreen(
+                    operacionId = id,
+                    viewModel = detalleViewModel,
+                    onVolver = { navController.popBackStack() }, // quita el detalle de la pila y vuelve a la lista
+                    onEditar = { }                               // se conectará en la Parte 2 (Editar)
+                )
             }
         }
     }

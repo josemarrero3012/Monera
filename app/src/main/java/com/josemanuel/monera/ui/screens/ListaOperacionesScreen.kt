@@ -36,7 +36,9 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun PantallaPrincipal(viewModel: OperacionViewModel) {
+// CAMBIO: onOperacionClick es una lambda que recibe el id pulsado (event hoisting).
+// La lista no navega: solo avisa "han pulsado la operación X" y el NavHost decide qué hacer.
+fun PantallaPrincipal(viewModel: OperacionViewModel, onOperacionClick: (Int) -> Unit) {
 
     // Escucha la lista de Room; cada cambio redibuja la pantalla
     val operaciones by viewModel.listaOperaciones.collectAsStateWithLifecycle()
@@ -47,13 +49,16 @@ fun PantallaPrincipal(viewModel: OperacionViewModel) {
     ) {
         // Una tarjeta por operación; el ID identifica cada una
         items(operaciones, key = { it.id }) { operacion ->
-            TarjetaOperacion(operacion = operacion)
+            // Cuando se pulse la tarjeta, avisamos hacia arriba con el id de ESTA operación
+            TarjetaOperacion(operacion = operacion, onClick = { onOperacionClick(operacion.id) })
         }
     }
 }
 
 @Composable
-fun TarjetaOperacion(operacion: OperacionEntity) {
+// CAMBIO: onClick es lo que pasa al pulsar la tarjeta. Por defecto {} (no hace nada),
+// así la Preview sigue funcionando sin tener que pasarle nada.
+fun TarjetaOperacion(operacion: OperacionEntity, onClick: () -> Unit = {}) {
 
     // CAMBIO (seguro): antes era Criptomoneda.valueOf(...), que CIERRA la app si el texto
     // guardado no coincide exactamente con un valor del enum (p. ej. "bitcoin").
@@ -79,7 +84,8 @@ fun TarjetaOperacion(operacion: OperacionEntity) {
 
     // CAMBIO: variante 1 del mockup ("Dos líneas"). Se quita la flecha ">" de la derecha
     // porque será toda la tarjeta la que se pulse para ir al detalle.
-    Card(modifier = Modifier.fillMaxWidth()) {
+    // CAMBIO: Card(onClick = ...) hace que toda la tarjeta sea pulsable (con efecto de pulsación)
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
