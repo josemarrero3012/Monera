@@ -61,7 +61,7 @@ fun DetalleOperacionScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        TextButton(onClick = onVolver) { Text("← Volver") }
+        TextButton(onClick = onVolver) { Text("Volver") }
         Spacer(modifier = Modifier.height(8.dp))
 
         // "when" sobre la sealed interface: un caso por cada estado posible
