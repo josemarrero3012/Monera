@@ -30,6 +30,7 @@ import com.josemanuel.monera.ui.navigation.Ruta
 import com.josemanuel.monera.ui.screens.DetalleOperacionScreen
 import com.josemanuel.monera.ui.screens.FormularioNuevaOperacion
 import com.josemanuel.monera.ui.screens.PantallaPrincipal
+import com.josemanuel.monera.ui.screens.PerfilScreen
 import com.josemanuel.monera.ui.theme.MoneraTheme
 import com.josemanuel.monera.viewmodel.DetalleOperacionViewModel
 import com.josemanuel.monera.viewmodel.DetalleOperacionViewModelFactory
@@ -71,6 +72,7 @@ fun MoneraApp(viewModel: OperacionViewModel) {
 
     //Con esta varible voy a conseguir que el título sea visible al cambiar entre pantallas y vaya cambiando
     val tituloPantalla = when (rutaActual) {
+        Ruta.PerfilScreen.path -> "Perfil"
         Ruta.FormularioNuevaOperacionScreen.path -> "Nueva operación"
         Ruta.ListaOperacionesScreen.path -> "Mis operaciones"
         else -> "Detalle de operación"
@@ -89,7 +91,7 @@ fun MoneraApp(viewModel: OperacionViewModel) {
         },
         bottomBar = {
             NavigationBar {
-                listOf(Ruta.ListaOperacionesScreen, Ruta.FormularioNuevaOperacionScreen).forEach { ruta ->
+                listOf(Ruta.PerfilScreen, Ruta.ListaOperacionesScreen, Ruta.FormularioNuevaOperacionScreen).forEach { ruta ->
                     NavigationBarItem(
                         selected = rutaActual == ruta.path,
                         // CORREGIDO: "icon" es un parámetro obligatorio de NavigationBarItem.
@@ -121,9 +123,18 @@ fun MoneraApp(viewModel: OperacionViewModel) {
         // contenido no quede tapado por la TopAppBar ni por la NavigationBar.
         NavHost(
             navController = navController,
-            startDestination = Ruta.ListaOperacionesScreen.path,
+            startDestination = Ruta.PerfilScreen.path,
             modifier = Modifier.padding(innerPadding)
         ) {
+
+            // PANTALLA DE PERFIL: no recibe ViewModel, solo la lista para las estadísticas
+            composable(Ruta.PerfilScreen.path) {
+                // NUEVO: le pasamos la lista de operaciones para calcular las estadísticas.
+                // listaOperaciones ya estaba declarada arriba (collectAsStateWithLifecycle)
+                // pero no se usaba; ahora sí, sin crear otro ViewModel ni tocar el DAO.
+                PerfilScreen(operaciones = listaOperaciones)
+            }
+
             // Cada composable(ruta) indica qué pantalla se dibuja para esa ruta
             composable(Ruta.ListaOperacionesScreen.path) {
                 PantallaPrincipal(
@@ -131,6 +142,19 @@ fun MoneraApp(viewModel: OperacionViewModel) {
                     // Aquí SÍ se navega: construimos "detalle/5" con el id que nos avisa la lista
                     onOperacionClick = { id ->
                         navController.navigate(Ruta.DetalleScreen.crearRuta(id))
+                    },
+                    // NUEVO: botón "Añadir operación" de la pantalla vacía.
+                    // Vamos al formulario con LAS MISMAS opciones que la barra inferior, porque
+                    // el formulario es una pestaña: así la pestaña "Nueva operación" queda
+                    // marcada y no se apilan pantallas repetidas al ir y volver.
+                    onNuevaOperacionClick = {
+                        navController.navigate(Ruta.FormularioNuevaOperacionScreen.path) {
+                            popUpTo(navController.graph.startDestinationId) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 )
             }

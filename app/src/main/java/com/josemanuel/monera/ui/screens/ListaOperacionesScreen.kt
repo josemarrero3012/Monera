@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults // NUEVO (resumen): para cambiar el color de la Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,6 +32,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.tooling.preview.Preview
+// NUEVO (pantalla vacía): imports para el icono, el botón y centrar el contenido
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.style.TextAlign
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,19 +47,188 @@ import java.util.Locale
 @Composable
 // CAMBIO: onOperacionClick es una lambda que recibe el id pulsado (event hoisting).
 // La lista no navega: solo avisa "han pulsado la operación X" y el NavHost decide qué hacer.
-fun PantallaPrincipal(viewModel: OperacionViewModel, onOperacionClick: (Int) -> Unit) {
+// NUEVO: onNuevaOperacionClick es otra lambda (también event hoisting), para el botón de la
+// pantalla vacía. Igual que onOperacionClick, la lista NO sabe navegar: solo avisa
+// "han pulsado Añadir" y es el NavHost de MainActivity quien decide a qué pantalla ir.
+fun PantallaPrincipal(
+    viewModel: OperacionViewModel,
+    onOperacionClick: (Int) -> Unit,
+    onNuevaOperacionClick: () -> Unit
+) {
 
     // Escucha la lista de Room; cada cambio redibuja la pantalla
     val operaciones by viewModel.listaOperaciones.collectAsStateWithLifecycle()
 
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(16.dp)
+    // NUEVO: ¿hay operaciones o no? Como "operaciones" es estado (viene de Room),
+    // cuando el usuario guarde la primera operación la lista deja de estar vacía,
+    // Compose vuelve a ejecutar este if y pasa a dibujar la LazyColumn automáticamente.
+    if (operaciones.isEmpty()) {
+        // Lista vacía: en vez de una pantalla en blanco, mostramos un mensaje que
+        // explica qué pasa y un botón para crear la primera operación.
+        EstadoVacio(onNuevaOperacionClick = onNuevaOperacionClick)
+    } else {
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(16.dp)
+        ) {
+            // NUEVO: la Card de resumen va DENTRO de la LazyColumn como primer elemento.
+            // item { } añade UN elemento suelto (items(...) añade uno por cada operación).
+            // Al estar dentro, el resumen sube con el scroll junto a la lista en vez de
+            // quedarse fijo y quitar espacio en pantallas pequeñas.
+            // Solo se ve cuando HAY operaciones, porque estamos en la rama "else" del if.
+            item {
+                TarjetaResumen(operaciones = operaciones)
+            }
+
+            // Una tarjeta por operación; el ID identifica cada una
+            items(operaciones, key = { it.id }) { operacion ->
+                // Cuando se pulse la tarjeta, avisamos hacia arriba con el id de ESTA operación
+                TarjetaOperacion(operacion = operacion, onClick = { onOperacionClick(operacion.id) })
+            }
+        }
+    }
+}
+
+// NUEVO: Card de resumen de la pantalla "Mis operaciones".
+// Recibe la lista que la pantalla YA tiene (la que viene de Room a través del ViewModel)
+// y calcula los totales aquí mismo. No hace falta tocar el DAO ni hacer otra consulta:
+// como la lista es estado, cada vez que se guarda una operación se recalcula sola.
+@Composable
+fun TarjetaResumen(operaciones: List<OperacionEntity>) {
+
+    // count { condición } cuenta cuántos elementos cumplen la condición.
+    // Una operación es venta si esVenta es true; si no, es una compra.
+    val numCompras = operaciones.count { !it.esVenta }
+    val numVentas = operaciones.count { it.esVenta }
+
+    // filter { } se queda solo con las compras y sumOf { } suma su importe en euros.
+    // Solo las compras cuentan como dinero invertido (las ventas son dinero que recuperas).
+    val totalInvertido = operaciones.filter { !it.esVenta }.sumOf { it.importeEuros }
+
+    // Mismo formato español que en TarjetaOperacion: "1.234,50 €"
+    val totalTexto = String.format(Locale.forLanguageTag("es-ES"), "%,.2f €", totalInvertido)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        // CardDefaults.cardColors permite cambiar el color de fondo de la Card.
+        // primaryContainer es el naranja claro del tema y onPrimaryContainer el color de
+        // texto pensado para leerse bien encima. Así destaca sobre las tarjetas normales
+        // y se adapta solo al modo oscuro (por eso no uso un Color(0x...) fijo).
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     ) {
-        // Una tarjeta por operación; el ID identifica cada una
-        items(operaciones, key = { it.id }) { operacion ->
-            // Cuando se pulse la tarjeta, avisamos hacia arriba con el id de ESTA operación
-            TarjetaOperacion(operacion = operacion, onClick = { onOperacionClick(operacion.id) })
+        Column(modifier = Modifier.padding(16.dp)) {
+
+            // Dato principal: el total invertido, en grande y en negrita
+            Text(
+                text = "Total invertido",
+                style = MaterialTheme.typography.labelLarge
+            )
+            Text(
+                text = totalTexto,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Fila con los tres contadores. Cada uno lleva weight(1f), así los tres
+            // se reparten el ancho a partes iguales (un tercio cada uno).
+            Row(modifier = Modifier.fillMaxWidth()) {
+                DatoResumen(titulo = "Operaciones", valor = operaciones.size.toString(), modifier = Modifier.weight(1f))
+                DatoResumen(titulo = "Compras", valor = numCompras.toString(), modifier = Modifier.weight(1f))
+                DatoResumen(titulo = "Ventas", valor = numVentas.toString(), modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+// NUEVO: pequeño composable reutilizable para "número grande + texto debajo".
+// Lo saco a una función porque se repite 3 veces: si quiero cambiar el estilo,
+// lo cambio en un solo sitio. El modifier lo recibe de fuera para poder pasarle el weight.
+@Composable
+fun DatoResumen(titulo: String, valor: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = valor,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = titulo,
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+
+// NUEVO: composable de la "pantalla vacía". Lo separo en su propia función para que
+// PantallaPrincipal se lea fácil y para poder verlo solo en una Preview.
+// Recibe la lambda del botón; no recibe el ViewModel porque no necesita datos.
+@Composable
+fun EstadoVacio(onNuevaOperacionClick: () -> Unit) {
+    Column(
+        // fillMaxSize: la columna ocupa TODO el hueco entre la barra de arriba y la de abajo.
+        // Si no, mediría solo lo que su contenido y no se podría centrar en la pantalla.
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        // Centra los hijos en vertical (arriba/abajo) ...
+        verticalArrangement = Arrangement.Center,
+        // ... y en horizontal (izquierda/derecha)
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Icono grande de "lista" (el mismo concepto que la pestaña "Mis operaciones").
+        // Es de material-icons-core, que ya está en el proyecto: no añadimos librerías.
+        // Uso la versión AutoMirrored, que se da la vuelta sola en idiomas que se escriben
+        // de derecha a izquierda (la versión Icons.Default.List está marcada como obsoleta).
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.List,
+            // contentDescription = null porque es decorativo: el texto de debajo ya explica
+            // lo que pasa, así el lector de pantalla (accesibilidad) no lo lee dos veces.
+            contentDescription = null,
+            modifier = Modifier.size(96.dp),
+            // onSurfaceVariant es el "gris" del tema: se ve apagado (secundario) y además
+            // se adapta solo al modo oscuro. Por eso no uso un Color.Gray fijo.
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Título: el mensaje principal, más grande y en negrita
+        Text(
+            text = "Aún no tienes operaciones",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Subtítulo: le dice al usuario qué puede hacer. Más pequeño y en gris (secundario).
+        // textAlign = Center para que, si ocupa dos líneas, ambas queden centradas.
+        Text(
+            text = "Registra tu primera compra o venta de criptomonedas para verla aquí.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Botón que lleva al formulario. No navega él mismo: llama a la lambda que
+        // le pasaron, y el NavHost (MainActivity) es quien hace el navigate().
+        // Button usa por defecto el color primary del tema (nuestro naranja).
+        Button(onClick = onNuevaOperacionClick) {
+            // Un Button puede llevar varios hijos en fila: icono "+" y texto
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null, // decorativo: el texto ya dice lo que hace
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(text = "Añadir operación")
         }
     }
 }
@@ -160,6 +338,28 @@ fun formatearFecha(fecha: Long): String {
     return formato.format(Date(fecha))
 }
 
+
+// NUEVO: Preview de la Card de resumen con dos operaciones de ejemplo (una compra y una venta)
+@Preview(showBackground = true)
+@Composable
+fun TarjetaResumenPreview() {
+    TarjetaResumen(
+        operaciones = listOf(
+            OperacionEntity(nombreCriptomoneda = "BITCOIN", importeEuros = 100.0, precioUnidad = 50000.0,
+                fecha = 0L, esVenta = false, totalUnidades = 0.002),
+            OperacionEntity(nombreCriptomoneda = "ETHEREUM", importeEuros = 40.0, precioUnidad = 2000.0,
+                fecha = 0L, esVenta = true, totalUnidades = 0.02)
+        )
+    )
+}
+
+// NUEVO: Preview para ver la pantalla vacía en Android Studio sin ejecutar la app.
+// Le pasamos {} al botón porque en la Preview no hay navegación.
+@Preview(showBackground = true)
+@Composable
+fun EstadoVacioPreview() {
+    EstadoVacio(onNuevaOperacionClick = {})
+}
 
 @Preview(showBackground = true)
 @Composable
