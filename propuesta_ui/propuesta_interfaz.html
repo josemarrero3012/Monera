@@ -1,0 +1,642 @@
+<title>Monera: rediseño visual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: documento de revisión. Cada pantalla = fila "antes | después | cambios". Los móviles usan la paleta real de Monera. */
+:root{
+  --bg:#FAF7F4; --fg:#1F1A16; --muted:#6B5F55; --line:#E4D9CF; --panel:#FFFFFF; --accent:#8B5000; --accent-soft:#FFE9D4;
+  --code-bg:#F3ECE5;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  /* Paleta de la app (tema claro de Monera + superficies propuestas) */
+  --a-primary:#8B5000; --a-onprimary:#fff; --a-pc:#FFDCBE; --a-onpc:#2C1600;
+  --a-bg:#FFF8F4; --a-fg:#201B16; --a-fgv:#51453A; --a-outline:#837468; --a-outlinev:#D5C3B5;
+  --a-low:#FFF1E7; --a-cont:#FAEADD; --a-high:#F4E3D5; --a-white:#FFFFFF;
+  --a-tc:#DCE8B4; --a-ontc:#161E01; --a-err:#BA1A1A; --a-errc:#FFDAD6;
+  --a-compra:#2B5EA7; --a-compra-bg:#D6E3FF; --a-venta:#00796B; --a-venta-bg:#C2EDE3;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15110E; --fg:#EDE3DA; --muted:#B3A598; --line:#3A3029; --panel:#1E1915; --accent:#FFB870; --accent-soft:#3A2810; --code-bg:#261F1A; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15110E; --fg:#EDE3DA; --muted:#B3A598; --line:#3A3029; --panel:#1E1915; --accent:#FFB870; --accent-soft:#3A2810; --code-bg:#261F1A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.02em}
+h2{font-size:1.7rem;letter-spacing:-.01em}
+h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+.eyebrow{font:500 .75rem var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:1.08rem;color:var(--muted)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pill{font-size:.8rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.pill.ok{border-color:var(--accent);color:var(--accent)}
+code,.mono{font-family:var(--f-mono);font-size:.85em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px}
+
+/* Diagnóstico */
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.diag div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.diag b{font-family:var(--f-display);font-size:.98rem}
+.diag span{color:var(--muted);font-size:.9rem}
+
+/* Secciones de pantalla */
+section{display:flex;flex-direction:column;gap:20px}
+.sec-head{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:24px}
+.row{display:grid;grid-template-columns:300px 300px minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:1000px){.row{grid-template-columns:300px 300px}.row .changes{grid-column:1/-1}}
+@media (max-width:680px){.row{grid-template-columns:minmax(0,300px);justify-content:center}}
+figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+figcaption{font:500 .75rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+figcaption.after{color:var(--accent)}
+.shot{width:300px;max-width:100%;border-radius:22px;border:1px solid var(--line);display:block}
+.changes{display:flex;flex-direction:column;gap:14px;min-width:0}
+.changes ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:10px}
+.changes li{padding-left:4px}
+.changes li b{font-weight:600}
+.changes .where{display:block;color:var(--muted);font-size:.85rem}
+.tag{display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);vertical-align:2px;margin-left:4px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+summary{cursor:pointer;padding:10px 14px;font-weight:500;font-size:.9rem}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+pre{margin:0;padding:14px;background:var(--code-bg);overflow-x:auto;font:12.5px/1.55 var(--f-mono)}
+
+/* ================= MOCKUP DE MÓVIL ================= */
+.phone{width:300px;max-width:100%;aspect-ratio:9/20;border-radius:22px;overflow:hidden;background:var(--a-bg);color:var(--a-fg);font-family:"Manrope",system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;border:1px solid var(--line);position:relative;font-size:11px;line-height:1.35}
+.sb{display:flex;justify-content:space-between;padding:8px 16px 0;font-size:10px;font-weight:600}
+.sb i{display:inline-block;width:22px;height:8px;border-radius:2px;background:currentColor;opacity:.85}
+.tb{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;min-height:44px}
+.tb h4{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.tb.small h4{font-size:15px}
+.tb svg{width:20px;height:20px}
+.body{flex:1;padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+svg{fill:currentColor}
+.nav{background:var(--a-cont);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 4px 14px;gap:4px}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:600;color:var(--a-fgv)}
+.nav span.ind{width:44px;height:24px;border-radius:12px;display:grid;place-items:center}
+.nav .on span.ind{background:var(--a-pc);color:var(--a-onpc)}
+.nav .on{color:var(--a-fg)}
+.nav svg{width:16px;height:16px}
+
+.hero{border-radius:16px;padding:14px;background:linear-gradient(135deg,#8B5000 0%,#A8620A 60%,#C27A1E 100%);color:#fff;display:flex;flex-direction:column;gap:2px}
+.hero small{font-size:10px;opacity:.85;font-weight:600;letter-spacing:.03em}
+.hero strong{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.hero .chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.hero .chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;font-size:9.5px;font-weight:600}
+.label{font-size:10px;font-weight:700;color:var(--a-fgv);letter-spacing:.06em;text-transform:uppercase;padding:2px 4px 0}
+.group{background:var(--a-white);border-radius:14px;border:1px solid var(--a-outlinev)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.item + .item{border-top:1px solid #EFE3D8}
+.coin{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:8.5px;font-weight:800;flex:none;letter-spacing:.02em}
+.coin.btc{background:#FDE7CC;color:#B4640A}
+.coin.eth{background:#E0E6FB;color:#3D58C7}
+.coin.lg{width:52px;height:52px;font-size:12px}
+.item .mid{flex:1;min-width:0;display:flex;flex-direction:column}
+.item .mid b{font-size:12px;font-weight:700}
+.item .mid span{color:var(--a-fgv);font-size:10px}
+.item .end{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.item .end b{font-size:12px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:2px;border-radius:6px;padding:1px 6px;font-size:9px;font-weight:700}
+.chip svg{width:10px;height:10px}
+.chip.c{background:var(--a-compra-bg);color:var(--a-compra)}
+.chip.v{background:var(--a-venta-bg);color:var(--a-venta)}
+
+/* formulario */
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--a-outline);border-radius:999px;overflow:hidden}
+.seg div{display:flex;align-items:center;justify-content:center;gap:4px;padding:7px;font-weight:700;font-size:10.5px}
+.seg div + div{border-left:1px solid var(--a-outline)}
+.seg .on{background:var(--a-pc);color:var(--a-onpc)}
+.seg svg{width:12px;height:12px}
+.field{border:1px solid var(--a-outline);border-radius:8px;padding:9px 10px;display:flex;align-items:center;gap:8px;position:relative;background:var(--a-bg)}
+.field .lab{position:absolute;top:-7px;left:8px;background:var(--a-bg);padding:0 4px;font-size:8.5px;color:var(--a-fgv);font-weight:600}
+.field .val{flex:1;font-size:12px;font-weight:600}
+.field .ph{flex:1;font-size:12px;color:#9A8C80}
+.field .suf{color:var(--a-fgv);font-weight:600}
+.field svg{width:16px;height:16px;color:var(--a-fgv)}
+.field.focus{border:2px solid var(--a-primary)}
+.field.focus .lab{color:var(--a-primary)}
+.help{font-size:9px;color:var(--a-fgv);padding:0 10px;margin-top:-6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preview{background:var(--a-low);border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;font-size:10px;color:var(--a-fgv)}
+.preview b{color:var(--a-fg)}
+.btn{border-radius:999px;padding:10px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:11.5px}
+.btn svg{width:14px;height:14px}
+.btn.fill{background:var(--a-primary);color:#fff}
+.btn.tonal{background:var(--a-pc);color:var(--a-onpc)}
+.btn.err{border:1px solid var(--a-err);color:var(--a-err)}
+.spacer{flex:1}
+
+/* detalle */
+.dhero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 4px;text-align:center}
+.dhero .amt{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.dhero .sub{color:var(--a-fgv);font-size:11px}
+.kv{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.kv + .kv{border-top:1px solid #EFE3D8}
+.kv svg{width:15px;height:15px;color:var(--a-primary)}
+.kv span{flex:1;color:var(--a-fgv)}
+.kv b{font-weight:700}
+
+/* perfil */
+.band{height:84px;background:linear-gradient(160deg,#FFDCBE,#F7C89B);margin:0 -12px}
+.avatar{width:84px;height:84px;border-radius:50%;margin:-50px auto 0;border:4px solid var(--a-bg);background:radial-gradient(circle at 50% 38%,#6E5A4A 0 18%,transparent 19%),radial-gradient(ellipse at 50% 100%,#3B2E25 0 45%,transparent 46%),#D9C6B5;position:relative}
+.pname{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pname b{font-size:17px;font-weight:800}
+.tchip{background:var(--a-tc);color:var(--a-ontc);border-radius:6px;padding:2px 8px;font-size:9.5px;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--a-low);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:1px}
+.stat b{font-size:22px;font-weight:800;color:var(--a-primary);line-height:1.1}
+.stat span{font-size:9.5px;color:var(--a-fgv);font-weight:600}
+.coins{display:flex;gap:6px}
+.about{background:var(--a-white);border:1px solid var(--a-outlinev);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:4px}
+.about b{font-size:11.5px}
+.about p{font-size:10px;color:var(--a-fgv)}
+
+/* Modo oscuro de la app */
+.phone.dark{--a-bg:#18120C;--a-fg:#EDE0D6;--a-fgv:#D5C3B5;--a-cont:#251E17;--a-white:#221B15;--a-outlinev:#3D332A;--a-pc:#693C00;--a-onpc:#FFDCBE;--a-low:#201A14;--a-compra:#AFC6FF;--a-compra-bg:#24365A;--a-venta:#8FD8C8;--a-venta-bg:#0F4038}
+.phone.dark .item + .item{border-top-color:#30271F}
+.phone.dark .coin.btc{background:#4A3112;color:#FFC27A}
+.phone.dark .coin.eth{background:#262F55;color:#B8C6FF}
+.phone.dark .hero{background:linear-gradient(135deg,#693C00,#8B5000)}
+
+/* Tablet */
+.tablet{width:100%;max-width:640px;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:var(--a-bg);color:var(--a-fg);font-family:"Manrope",system-ui,sans-serif;font-variant-numeric:tabular-nums;border:1px solid var(--line);display:grid;grid-template-columns:64px 1fr;font-size:10px;line-height:1.35}
+.rail{background:var(--a-cont);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:44px}
+.rail div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;font-weight:600;color:var(--a-fgv)}
+.rail span.ind{width:40px;height:22px;border-radius:11px;display:grid;place-items:center}
+.rail .on span.ind{background:var(--a-pc)}
+.rail svg{width:15px;height:15px}
+.tmain{padding:14px 18px;display:grid;grid-template-columns:200px 1fr;gap:14px;align-content:start;min-width:0}
+.tmain h4{grid-column:1/-1;margin:0;font-size:16px;font-weight:800}
+.tmain .group{min-width:0}
+.tablets{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start}
+
+/* tema y tipografía */
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.sw{border-radius:10px;border:1px solid var(--line);overflow:hidden;background:var(--panel);font-size:.8rem}
+.sw div{height:52px}
+.sw p{padding:6px 10px}
+.sw p span{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.72rem}
+.typo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.typo > div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.typo .big{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+.typo .roboto{font-family:Roboto,"Inter",system-ui,sans-serif;font-variant-numeric:normal}
+.typo .manrope{font-family:"Manrope",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.typo .col{display:flex;flex-direction:column;align-items:flex-end;font-weight:700}
+.typo small{color:var(--muted)}
+
+/* prioridades */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .72rem var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+.lvl{display:inline-flex;gap:3px}
+.lvl i{width:8px;height:8px;border-radius:2px;background:var(--line)}
+.lvl i.f{background:var(--accent)}
+footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm0 14c-2.03 0-4.43-.82-6.14-2.88C7.55 15.8 9.68 15 12 15s4.45.8 6.14 2.12C16.43 19.18 14.03 20 12 20z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M15 19v-2H8.41L20 5.41 18.59 4 7 15.59V9H5v10h10z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5H9z"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M15 18.5A6.48 6.48 0 0 1 9.24 15H15l1-2H8.58a6.6 6.6 0 0 1 0-2H15l1-2H9.24A6.49 6.49 0 0 1 15 5.5c1.61 0 3.09.59 4.23 1.57L21 5.3A8.96 8.96 0 0 0 15 3c-3.92 0-7.24 2.51-8.48 6H3l-1 2h4.06a8.8 8.8 0 0 0 0 2H3l-1 2h4.52c1.24 3.49 4.56 6 8.48 6 2.31 0 4.41-.87 6-2.3l-1.78-1.77A6.46 6.46 0 0 1 15 18.5z"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><path d="M15 4c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zM3 12a5.99 5.99 0 0 1 4-5.65V4.26C3.55 5.15 1 8.27 1 12s2.55 6.85 6 7.74v-2.09A5.99 5.99 0 0 1 3 12z"/></symbol>
+</svg>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Monera · Android · Jetpack Compose + Material 3</span>
+  <h1>Rediseño visual de Monera</h1>
+  <p class="lead">Propuestas de mejora de la interfaz para las cuatro pantallas actuales, con su mockup al lado de la captura real. Todo se queda en la capa de presentación: no cambia ningún ViewModel, DAO, entidad de Room ni la navegación.</p>
+  <div class="rules">
+    <span class="pill ok">Solo toca ui/theme y ui/screens</span>
+    <span class="pill ok">Mismos estados y callbacks</span>
+    <span class="pill">Paleta naranja de la UT1 conservada</span>
+    <span class="pill">Componentes Material 3 estándar</span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Diagnóstico</span>
+    <h2>Lo que hoy resta a la app</h2>
+  </div>
+  <div class="diag">
+    <div><b>Tarjetas y barra lilas</b><span>Theme.kt no define los roles <code>surfaceContainer*</code>, así que Material 3 pone su gris lila por defecto en Cards y NavigationBar. Choca con el naranja cálido.</span></div>
+    <div><b>Todo pesa lo mismo</b><span>Cada operación es una Card igual de llamativa que la de resumen. No hay una jerarquía clara entre el total y el detalle.</span></div>
+    <div><b>Colores ya creados sin usar</b><span><code>ChipCompra</code>, <code>ChipVenta</code> y <code>VerdeGanancia</code> existen en Color.kt pero ninguna pantalla los usa.</span></div>
+    <div><b>Controles poco nativos</b><span>Un Checkbox para elegir compra o venta, un botón de texto "Volver" dentro del contenido y "Eliminar" en rojo macizo al mismo nivel que "Editar".</span></div>
+    <div><b>Texto que promete de más</b><span>La tarjeta del perfil habla de precios en tiempo real, gráficos y favoritas, funciones que Monera no tiene.</span></div>
+    <div><b>Tablet sin adaptar</b><span>En horizontal las tarjetas se estiran a 2.400 px de ancho y la barra inferior queda lejísimos del contenido.</span></div>
+  </div>
+</section>
+
+<!-- ============ 0. BASE ============ -->
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Base · Theme.kt, Color.kt, Type.kt</span>
+    <h2>Superficies cálidas y números que se alinean</h2>
+    <p>Es el cambio más rentable: tres archivos del tema y toda la app mejora sin tocar las pantallas.</p>
+  </div>
+  <div class="swatches">
+    <div class="sw"><div style="background:#E6E0E9"></div><p>Antes · Card/Nav<span>#E6E0E9 lila M3</span></p></div>
+    <div class="sw"><div style="background:#FFFFFF;border-bottom:1px solid #D5C3B5"></div><p>containerLowest<span>#FFFFFF</span></p></div>
+    <div class="sw"><div style="background:#FFF1E7"></div><p>containerLow<span>#FFF1E7</span></p></div>
+    <div class="sw"><div style="background:#FAEADD"></div><p>container<span>#FAEADD</span></p></div>
+    <div class="sw"><div style="background:#F4E3D5"></div><p>containerHigh<span>#F4E3D5</span></p></div>
+    <div class="sw"><div style="background:#EEDDCF"></div><p>containerHighest<span>#EEDDCF</span></p></div>
+  </div>
+  <div class="typo">
+    <div>
+      <small>Antes · Roboto por defecto</small>
+      <div class="big roboto">300,00 €</div>
+      <div class="col roboto"><span>100,00 €</span><span>50,00 €</span><span>1.200,00 €</span></div>
+    </div>
+    <div>
+      <small>Propuesta · Manrope con cifras tabulares (<code>"tnum"</code>)</small>
+      <div class="big manrope">300,00 €</div>
+      <div class="col manrope"><span>100,00 €</span><span>50,00 €</span><span>1.200,00 €</span></div>
+    </div>
+  </div>
+  <details>
+    <summary>Código de ejemplo (Theme.kt y Type.kt)</summary>
+<pre>// Color.kt  (añadir)
+val SuperficieMinClaro  = Color(0xFFFFFFFF)
+val SuperficieBajaClaro = Color(0xFFFFF1E7)
+val SuperficieClaro     = Color(0xFFFAEADD)
+val SuperficieAltaClaro = Color(0xFFF4E3D5)
+val SuperficieMaxClaro  = Color(0xFFEEDDCF)
+// Oscuro: 0xFF120D08, 0xFF201A14, 0xFF251E17, 0xFF2F2821, 0xFF3A332B
+
+// Theme.kt  -> dentro de lightColorScheme(...)
+surfaceContainerLowest = SuperficieMinClaro,
+surfaceContainerLow    = SuperficieBajaClaro,
+surfaceContainer       = SuperficieClaro,      // NavigationBar
+surfaceContainerHigh   = SuperficieAltaClaro,
+surfaceContainerHighest= SuperficieMaxClaro,   // Card por defecto
+
+// Type.kt  -> fuente descargable o en res/font/
+val Manrope = FontFamily(
+    Font(R.font.manrope_regular, FontWeight.Normal),
+    Font(R.font.manrope_semibold, FontWeight.SemiBold),
+    Font(R.font.manrope_extrabold, FontWeight.ExtraBold)
+)
+val Typography = Typography(
+    headlineMedium = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold,
+        fontSize = 30.sp, fontFeatureSettings = "tnum"),
+    titleMedium = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+    bodyMedium  = TextStyle(fontFamily = Manrope, fontSize = 14.sp),
+    labelSmall  = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.Bold,
+        fontSize = 11.sp, letterSpacing = 0.6.sp)
+)</pre>
+  </details>
+</section>
+
+<!-- ============ 1. LISTA ============ -->
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Pantalla 1 · ListaOperacionesScreen.kt</span>
+    <h2>Mis operaciones</h2>
+  </div>
+  <div class="row">
+    <figure><figcaption>Antes</figcaption><img class="shot" src="04_lista_con_datos.jpg" alt="Captura actual de la lista de operaciones" width="300" height="667"></figure>
+    <figure>
+      <figcaption class="after">Después</figcaption>
+      <div class="phone" role="img" aria-label="Mockup de la lista rediseñada">
+        <div class="sb"><span>11:04</span><i></i></div>
+        <div class="tb"><h4>Mis operaciones</h4></div>
+        <div class="body">
+          <div class="hero">
+            <small>TOTAL INVERTIDO</small>
+            <strong>300,00 €</strong>
+            <div class="chips"><span>3 operaciones</span><span>2 compras</span><span>1 venta</span></div>
+          </div>
+          <div class="label">Recientes</div>
+          <div class="group">
+            <div class="item"><div class="coin btc">BTC</div><div class="mid"><b>Bitcoin</b><span>0,002 BTC · 03/12/2026</span></div><div class="end"><b>100,00 €</b><span class="chip c"><svg><use href="#i-in"/></svg>Compra</span></div></div>
+            <div class="item"><div class="coin btc">BTC</div><div class="mid"><b>Bitcoin</b><span>0,001 BTC · 02/12/2026</span></div><div class="end"><b>50,00 €</b><span class="chip v"><svg><use href="#i-out"/></svg>Venta</span></div></div>
+            <div class="item"><div class="coin eth">ETH</div><div class="mid"><b>Ethereum</b><span>0,080 ETH · 01/12/2026</span></div><div class="end"><b>200,00 €</b><span class="chip c"><svg><use href="#i-in"/></svg>Compra</span></div></div>
+          </div>
+        </div>
+        <div class="nav">
+          <div><span class="ind"><svg><use href="#i-person"/></svg></span>Mi perfil</div>
+          <div class="on"><span class="ind"><svg><use href="#i-list"/></svg></span>Mis operaciones</div>
+          <div><span class="ind"><svg><use href="#i-add"/></svg></span>Nueva operación</div>
+        </div>
+      </div>
+    </figure>
+    <div class="changes">
+      <ol>
+        <li><b>Resumen como protagonista.</b> La <code>TarjetaResumen</code> pasa a un degradado del naranja primario con texto blanco, y los tres contadores se muestran como chips dentro de ella.<span class="where">Modifier.background(Brush.linearGradient(...)) dentro de la Card</span></li>
+        <li><b>Operaciones en un solo bloque.</b> En vez de una Card gris por fila, una superficie blanca con borde fino y <code>HorizontalDivider</code> entre filas. El ojo lee una lista, no tres cajas.<span class="where">ListItem o la Row actual + CardDefaults.outlinedCardColors</span></li>
+        <li><b>Logo con el símbolo.</b> Círculo con el color de la moneda al 15 % de opacidad y el símbolo ("BTC") en su color, en lugar de la inicial blanca sobre color sólido.<span class="where">cripto.color.copy(alpha = 0.15f) en LogoCripto</span></li>
+        <li><b>Chip de tipo a la derecha.</b> Compra y Venta usan por fin <code>ChipCompra</code> y <code>ChipVenta</code>, debajo del importe. La fecha baja a la línea secundaria.</li>
+        <li><b>Más aire.</b> <code>Arrangement.spacedBy(12.dp)</code> en la LazyColumn y una etiqueta "Recientes" en <code>labelSmall</code> para separar resumen y lista.</li>
+      </ol>
+      <details>
+        <summary>Código de ejemplo</summary>
+<pre>@Composable
+fun ChipTipo(esVenta: Boolean) {
+    val fondo = if (esVenta) ChipVenta else ChipCompra
+    val texto = if (esVenta) ColorVenta else ColorCompra
+    Surface(color = fondo, shape = RoundedCornerShape(6.dp)) {
+        Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (esVenta) Icons.Default.NorthEast else Icons.Default.SouthWest,
+                 null, Modifier.size(12.dp), tint = texto)
+            Text(if (esVenta) "Venta" else "Compra",
+                 style = MaterialTheme.typography.labelSmall, color = texto)
+        }
+    }
+}</pre>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. FORMULARIO ============ -->
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Pantalla 2 · FormularioNuevaOperacionScreen.kt</span>
+    <h2>Nueva operación</h2>
+  </div>
+  <div class="row">
+    <figure><figcaption>Antes</figcaption><img class="shot" src="03_formulario.jpg" alt="Captura actual del formulario" width="300" height="667"></figure>
+    <figure>
+      <figcaption class="after">Después</figcaption>
+      <div class="phone" role="img" aria-label="Mockup del formulario rediseñado">
+        <div class="sb"><span>11:04</span><i></i></div>
+        <div class="tb"><h4>Nueva operación</h4></div>
+        <div class="body" style="gap:14px">
+          <div class="seg"><div class="on"><svg><use href="#i-check"/></svg>Compra</div><div>Venta</div></div>
+          <div class="field"><span class="lab">Criptomoneda</span><div class="coin btc" style="width:24px;height:24px;font-size:7px">BTC</div><span class="val">Bitcoin</span><svg><use href="#i-drop"/></svg></div>
+          <div class="two">
+            <div class="field focus"><span class="lab">Importe</span><span class="val">100</span><span class="suf">€</span></div>
+            <div class="field"><span class="lab">Precio unidad</span><span class="val">60.000</span><span class="suf">€</span></div>
+          </div>
+          <div class="field"><span class="lab">Fecha</span><span class="ph">03/12/2026</span><svg><use href="#i-cal"/></svg></div>
+          <div class="help">Formato dd/MM/aaaa</div>
+          <div class="spacer"></div>
+          <div class="btn fill"><svg><use href="#i-check"/></svg>Guardar compra</div>
+        </div>
+        <div class="nav">
+          <div><span class="ind"><svg><use href="#i-person"/></svg></span>Mi perfil</div>
+          <div><span class="ind"><svg><use href="#i-list"/></svg></span>Mis operaciones</div>
+          <div class="on"><span class="ind"><svg><use href="#i-add"/></svg></span>Nueva operación</div>
+        </div>
+      </div>
+    </figure>
+    <div class="changes">
+      <ol>
+        <li><b>Compra / Venta arriba con SegmentedButton.</b> Sustituye al Checkbox "Es una venta". Escribe en la misma variable <code>esVenta</code>, así que la lógica de guardado no cambia.<span class="where">SingleChoiceSegmentedButtonRow (Material 3)</span></li>
+        <li><b>Sufijo "€" en vez de "(€)" en la etiqueta.</b> Etiquetas más cortas que caben enteras en dos columnas.<span class="where">OutlinedTextField(suffix = { Text("€") })</span></li>
+        <li><b>Fecha con icono y ayuda.</b> Icono de calendario como <code>trailingIcon</code> y el formato en <code>supportingText</code>, para que la etiqueta solo diga "Fecha".</li>
+        <li><b>Botón anclado abajo.</b> El botón Guardar ocupa todo el ancho al pie del formulario, cerca del pulgar, y su texto dice qué guarda: "Guardar compra" o "Guardar venta".<span class="where">Spacer(Modifier.weight(1f)) antes del Button</span></li>
+        <li><b>Márgenes iguales.</b> Hoy los campos de la fila doble tienen padding distinto y no se alinean con los demás. Un <code>Arrangement.spacedBy(16.dp)</code> en la Column lo resuelve.</li>
+      </ol>
+      <details>
+        <summary>Código de ejemplo</summary>
+<pre>SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+    SegmentedButton(
+        selected = !esVenta, onClick = { esVenta = false },
+        shape = SegmentedButtonDefaults.itemShape(0, 2)
+    ) { Text("Compra") }
+    SegmentedButton(
+        selected = esVenta, onClick = { esVenta = true },
+        shape = SegmentedButtonDefaults.itemShape(1, 2)
+    ) { Text("Venta") }
+}</pre>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. DETALLE ============ -->
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Pantalla 3 · DetalleOperacionScreen.kt + TopAppBar de MainActivity</span>
+    <h2>Detalle de operación</h2>
+  </div>
+  <div class="row">
+    <figure><figcaption>Antes</figcaption><img class="shot" src="06_detalle.jpg" alt="Captura actual del detalle" width="300" height="667"></figure>
+    <figure>
+      <figcaption class="after">Después</figcaption>
+      <div class="phone" role="img" aria-label="Mockup del detalle rediseñado">
+        <div class="sb"><span>11:05</span><i></i></div>
+        <div class="tb small"><svg><use href="#i-back"/></svg><h4>Detalle de operación</h4></div>
+        <div class="body">
+          <div class="dhero">
+            <div class="coin btc lg">BTC</div>
+            <b style="font-size:14px;margin-top:4px">Bitcoin</b>
+            <span class="chip c"><svg><use href="#i-in"/></svg>Compra</span>
+            <div class="amt">100,00 €</div>
+            <div class="sub">0,001667 BTC</div>
+          </div>
+          <div class="group">
+            <div class="kv"><svg><use href="#i-euro"/></svg><span>Precio por unidad</span><b>60.000,00 €</b></div>
+            <div class="kv"><svg><use href="#i-coins"/></svg><span>Unidades</span><b>0,001667 BTC</b></div>
+            <div class="kv"><svg><use href="#i-cal"/></svg><span>Fecha</span><b>03/12/2026</b></div>
+          </div>
+          <div class="spacer"></div>
+          <div class="two">
+            <div class="btn tonal"><svg><use href="#i-edit"/></svg>Editar</div>
+            <div class="btn err"><svg><use href="#i-del"/></svg>Eliminar</div>
+          </div>
+        </div>
+        <div class="nav">
+          <div><span class="ind"><svg><use href="#i-person"/></svg></span>Mi perfil</div>
+          <div class="on"><span class="ind"><svg><use href="#i-list"/></svg></span>Mis operaciones</div>
+          <div><span class="ind"><svg><use href="#i-add"/></svg></span>Nueva operación</div>
+        </div>
+      </div>
+    </figure>
+    <div class="changes">
+      <ol>
+        <li><b>Flecha atrás en la barra superior.</b> Quita el TextButton "Volver" del contenido y pon un <code>navigationIcon</code> en la TopAppBar cuando la ruta sea la de detalle. Llama al mismo <code>popBackStack()</code> que ya existe.</li>
+        <li><b>El importe como cabecera.</b> Logo grande, nombre, chip de tipo y el importe en <code>headlineLarge</code> centrado. El dato que el usuario busca se ve primero.</li>
+        <li><b>Filas con icono.</b> Precio, unidades y fecha en una superficie blanca con un icono de 16 dp en color primario delante de cada etiqueta.</li>
+        <li><b>Eliminar menos agresivo.</b> <code>OutlinedButton</code> con borde y texto en <code>error</code> en lugar de rojo relleno; Editar pasa a <code>FilledTonalButton</code>. Rojo macizo se reserva para un diálogo de confirmación.</li>
+        <li><b>Mantener marcada "Mis operaciones".</b> Hoy al entrar en el detalle ninguna pestaña queda seleccionada; basta comprobar también la ruta de detalle en <code>selected</code>.<span class="tag">opcional</span></li>
+      </ol>
+      <details>
+        <summary>Código de ejemplo (MainActivity)</summary>
+<pre>TopAppBar(
+    title = { Text(tituloPantalla) },
+    navigationIcon = {
+        if (rutaActual == Ruta.DetalleScreen.path) {
+            IconButton(onClick = { navController.popBackStack() }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver")
+            }
+        }
+    }
+)</pre>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. PERFIL ============ -->
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Pantalla 4 · PerfilScreen.kt</span>
+    <h2>Perfil</h2>
+  </div>
+  <div class="row">
+    <figure><figcaption>Antes</figcaption><img class="shot" src="05_perfil_con_datos.jpg" alt="Captura actual del perfil" width="300" height="667"></figure>
+    <figure>
+      <figcaption class="after">Después</figcaption>
+      <div class="phone" role="img" aria-label="Mockup del perfil rediseñado">
+        <div class="sb"><span>11:05</span><i></i></div>
+        <div class="tb"><h4>Perfil</h4></div>
+        <div class="body" style="padding-top:0">
+          <div class="band"></div>
+          <div class="avatar" aria-hidden="true"></div>
+          <div class="pname"><b>José Manuel</b><span class="tchip">Principiante en criptomonedas</span></div>
+          <div class="stats">
+            <div class="stat"><b>3</b><span>Operaciones registradas</span></div>
+            <div class="stat"><b>2</b><span>Criptomonedas distintas</span></div>
+          </div>
+          <div class="label">Tus criptomonedas</div>
+          <div class="coins"><div class="coin btc">BTC</div><div class="coin eth">ETH</div></div>
+          <div class="about"><b>Sobre Monera</b><p>Apunta cada compra y venta de criptomonedas y consulta de un vistazo cuánto has invertido.</p></div>
+        </div>
+        <div class="nav">
+          <div class="on"><span class="ind"><svg><use href="#i-person"/></svg></span>Mi perfil</div>
+          <div><span class="ind"><svg><use href="#i-list"/></svg></span>Mis operaciones</div>
+          <div><span class="ind"><svg><use href="#i-add"/></svg></span>Nueva operación</div>
+        </div>
+      </div>
+      <small style="color:var(--muted);font-size:.75rem">El círculo representa tu foto actual (avatar.png).</small>
+    </figure>
+    <div class="changes">
+      <ol>
+        <li><b>Banda de color tras la foto.</b> Un Box de 96 dp con degradado de <code>primaryContainer</code> y la foto montada encima con <code>offset(y = -48.dp)</code> y borde del color de fondo. Da cabecera sin añadir datos.</li>
+        <li><b>Nivel como chip.</b> "Principiante en criptomonedas" en un chip del verde oliva terciario, que hoy no se usa en ninguna pantalla.</li>
+        <li><b>Estadísticas en dos tarjetas tonales.</b> Mismo número y texto, ahora dentro de <code>surfaceContainerLow</code> con esquinas de 12 dp. Las etiquetas largas ya no se tocan entre sí.</li>
+        <li><b>Texto de bienvenida real.</b> Cambiar el párrafo por uno que describa lo que la app hace de verdad. Es un cambio de contenido, no de código.</li>
+        <li><b>Fila "Tus criptomonedas".</b> Los logos de las monedas distintas que ya cuentas para la estadística, reutilizando <code>LogoCripto</code>.<span class="tag">opcional</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. TABLET Y OSCURO ============ -->
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Adaptación · MainActivity.kt</span>
+    <h2>Tablet y modo oscuro</h2>
+    <p>En pantallas anchas, un <code>NavigationRail</code> lateral y la lista limitada a dos columnas. El modo oscuro hereda las superficies nuevas del tema.</p>
+  </div>
+  <div class="tablets">
+    <figure><figcaption>Antes · tablet</figcaption><img class="shot" style="width:100%;max-width:640px;border-radius:16px" src="04_lista_con_datos_tablet.jpg" alt="Captura actual en tablet" width="640" height="400"></figure>
+    <figure>
+      <figcaption class="after">Después · tablet</figcaption>
+      <div class="tablet" role="img" aria-label="Mockup de tablet con NavigationRail">
+        <div class="rail">
+          <div><span class="ind"><svg><use href="#i-person"/></svg></span>Perfil</div>
+          <div class="on"><span class="ind"><svg><use href="#i-list"/></svg></span>Operaciones</div>
+          <div><span class="ind"><svg><use href="#i-add"/></svg></span>Nueva</div>
+        </div>
+        <div class="tmain">
+          <h4>Mis operaciones</h4>
+          <div class="hero" style="align-self:start"><small>TOTAL INVERTIDO</small><strong style="font-size:22px">300,00 €</strong><div class="chips"><span>3 operaciones</span><span>2 compras</span><span>1 venta</span></div></div>
+          <div class="group">
+            <div class="item"><div class="coin btc">BTC</div><div class="mid"><b>Bitcoin</b><span>0,002 BTC · 03/12/2026</span></div><div class="end"><b>100,00 €</b><span class="chip c">Compra</span></div></div>
+            <div class="item"><div class="coin btc">BTC</div><div class="mid"><b>Bitcoin</b><span>0,001 BTC · 02/12/2026</span></div><div class="end"><b>50,00 €</b><span class="chip v">Venta</span></div></div>
+            <div class="item"><div class="coin eth">ETH</div><div class="mid"><b>Ethereum</b><span>0,080 ETH · 01/12/2026</span></div><div class="end"><b>200,00 €</b><span class="chip c">Compra</span></div></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption class="after">Después · modo oscuro</figcaption>
+      <div class="phone dark" role="img" aria-label="Mockup de la lista en modo oscuro">
+        <div class="sb"><span>11:04</span><i></i></div>
+        <div class="tb"><h4>Mis operaciones</h4></div>
+        <div class="body">
+          <div class="hero"><small>TOTAL INVERTIDO</small><strong>300,00 €</strong><div class="chips"><span>3 operaciones</span><span>2 compras</span><span>1 venta</span></div></div>
+          <div class="label">Recientes</div>
+          <div class="group">
+            <div class="item"><div class="coin btc">BTC</div><div class="mid"><b>Bitcoin</b><span>0,002 BTC · 03/12/2026</span></div><div class="end"><b>100,00 €</b><span class="chip c"><svg><use href="#i-in"/></svg>Compra</span></div></div>
+            <div class="item"><div class="coin btc">BTC</div><div class="mid"><b>Bitcoin</b><span>0,001 BTC · 02/12/2026</span></div><div class="end"><b>50,00 €</b><span class="chip v"><svg><use href="#i-out"/></svg>Venta</span></div></div>
+            <div class="item"><div class="coin eth">ETH</div><div class="mid"><b>Ethereum</b><span>0,080 ETH · 01/12/2026</span></div><div class="end"><b>200,00 €</b><span class="chip c"><svg><use href="#i-in"/></svg>Compra</span></div></div>
+          </div>
+        </div>
+        <div class="nav">
+          <div><span class="ind"><svg><use href="#i-person"/></svg></span>Mi perfil</div>
+          <div class="on"><span class="ind"><svg><use href="#i-list"/></svg></span>Mis operaciones</div>
+          <div><span class="ind"><svg><use href="#i-add"/></svg></span>Nueva operación</div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <div class="changes">
+    <ol>
+      <li><b>NavigationSuiteScaffold.</b> Sustituye Scaffold + NavigationBar y elige solo barra inferior en móvil y rail lateral en tablet. Los mismos tres destinos y el mismo <code>onClick</code>.<span class="where">androidx.compose.material3:material3-adaptive-navigation-suite</span></li>
+      <li><b>Ancho máximo.</b> <code>Modifier.widthIn(max = 840.dp)</code> en el contenido evita líneas de 2.400 px; con <code>LazyVerticalGrid(GridCells.Adaptive(320.dp))</code> el resumen y la lista se colocan lado a lado.</li>
+      <li><b>Chips en oscuro.</b> <code>ChipCompra</code> y <code>ChipVenta</code> son colores fijos claros. Hace falta una versión oscura (por ejemplo <code>0xFF24365A</code> y <code>0xFF0F4038</code>) elegida con <code>isSystemInDarkTheme()</code>.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 6. ICONO ============ -->
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Extra · res/drawable/ic_launcher_*</span>
+    <h2>Icono de la app</h2>
+    <p>Monera usa todavía el robot verde de la plantilla de Android Studio. Un icono adaptativo propio con la moneda naranja se crea con Image Asset Studio (clic derecho en res → New → Image Asset).</p>
+  </div>
+  <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center">
+    <svg width="96" height="96" viewBox="0 0 108 108" role="img" aria-label="Propuesta de icono: moneda naranja con una M">
+      <circle cx="54" cy="54" r="54" fill="#FFDCBE"/>
+      <circle cx="54" cy="54" r="30" fill="#8B5000"/>
+      <circle cx="54" cy="54" r="24" fill="none" stroke="#FFDCBE" stroke-width="2" opacity=".5"/>
+      <path d="M41 66V42h4.5L54 55l8.5-13H67v24h-5V51l-8 12-8-12v15z" fill="#FFFFFF"/>
+    </svg>
+    <svg width="96" height="96" viewBox="0 0 108 108" role="img" aria-label="Variante del icono sobre fondo oscuro">
+      <rect width="108" height="108" rx="26" fill="#18120C"/>
+      <circle cx="54" cy="54" r="30" fill="#FFB870"/>
+      <path d="M41 66V42h4.5L54 55l8.5-13H67v24h-5V51l-8 12-8-12v15z" fill="#4A2800"/>
+    </svg>
+    <p style="color:var(--muted);font-size:.9rem;max-width:40ch">Primer plano: moneda con "M". Fondo: <code>#FFDCBE</code> (el primaryContainer de la app). Funciona en círculo, en cuadrado y en el icono temático monocromo de Android 13.</p>
+  </div>
+</section>
+
+<!-- ============ PRIORIDADES ============ -->
+<section>
+  <div class="sec-head">
+    <span class="eyebrow">Orden recomendado</span>
+    <h2>Por dónde empezar</h2>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Cambio</th><th>Archivos</th><th>Impacto visual</th><th>Esfuerzo</th></tr></thead>
+      <tbody>
+        <tr><td>Superficies cálidas en el tema</td><td><code>Color.kt</code>, <code>Theme.kt</code></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td><span class="lvl"><i class="f"></i><i></i><i></i></span></td></tr>
+        <tr><td>Lista agrupada, chips y logo con símbolo</td><td><code>ListaOperacionesScreen.kt</code></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i></span></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i></i></span></td></tr>
+        <tr><td>SegmentedButton y sufijos en el formulario</td><td><code>FormularioNuevaOperacionScreen.kt</code></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="lvl"><i class="f"></i><i></i><i></i></span></td></tr>
+        <tr><td>Flecha atrás y cabecera del detalle</td><td><code>MainActivity.kt</code>, <code>DetalleOperacionScreen.kt</code></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="lvl"><i class="f"></i><i></i><i></i></span></td></tr>
+        <tr><td>Tipografía Manrope con cifras tabulares</td><td><code>Type.kt</code>, <code>res/font</code></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="lvl"><i class="f"></i><i></i><i></i></span></td></tr>
+        <tr><td>Cabecera y tarjetas del perfil, texto corregido</td><td><code>PerfilScreen.kt</code></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="lvl"><i class="f"></i><i></i><i></i></span></td></tr>
+        <tr><td>Icono adaptativo propio</td><td><code>res/mipmap-*</code></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="lvl"><i class="f"></i><i></i><i></i></span></td></tr>
+        <tr><td>NavigationSuiteScaffold y ancho máximo en tablet</td><td><code>MainActivity.kt</code>, <code>build.gradle.kts</code></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i></i></span></td><td><span class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>Las capturas "antes" son de la versión actual de Monera (commit 3b10a45). Los mockups "después" están dibujados en HTML con la paleta real de la app; los colores, tamaños y textos se trasladan tal cual a Compose.</footer>
+</div>

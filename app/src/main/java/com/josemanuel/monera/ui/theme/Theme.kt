@@ -1,7 +1,6 @@
 package com.josemanuel.monera.ui.theme
 
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -40,11 +39,23 @@ private val DarkColorScheme = darkColorScheme(
     surfaceVariant = SuperficieVarianteOscuro,
     onSurfaceVariant = TextoSobreSuperficieVarianteOscuro,
     outline = BordeOscuro,
-    outlineVariant = BordeVarianteOscuro
+    outlineVariant = BordeVarianteOscuro,
+    // NUEVO (rediseño): grises de las tarjetas y de la barra inferior (ver Color.kt)
+    surfaceContainerLowest = FondoOscuro,
+    surfaceContainerLow = SuperficieBajaOscuro,
+    surfaceContainer = BarraOscuro,
+    surfaceContainerHigh = TarjetaAltaOscuro,
+    surfaceContainerHighest = TarjetaOscuro,
+    // NUEVO: colores "invertidos". Los usa el Snackbar (aviso de "Operación guardada"):
+    // fondo claro y texto oscuro para que destaque sobre la app oscura.
+    inverseSurface = TextoSobreFondoOscuro,
+    inverseOnSurface = TarjetaOscuro,
+    inversePrimary = NaranjaPrimario
 )
 
 /*
- * ESQUEMA DE COLORES PARA TEMA CLARO (el de los mockups)
+ * ESQUEMA DE COLORES PARA TEMA CLARO (el de los mockups de la UT1)
+ * Se queda definido por si en el futuro se quiere volver a usar.
  */
 private val LightColorScheme = lightColorScheme(
     primary = NaranjaPrimario,
@@ -77,14 +88,15 @@ private val LightColorScheme = lightColorScheme(
  * MoneraTheme envuelve toda la app (se llama en MainActivity). Todo lo que esté
  * dentro usa estos colores a través de MaterialTheme.colorScheme.
  *
- * darkTheme: por defecto sigue el modo claro/oscuro del sistema.
+ * CAMBIO (rediseño): darkTheme ahora vale TRUE por defecto. Antes seguía el modo del
+ * sistema (isSystemInDarkTheme()); ahora la app se ve SIEMPRE oscura, como las apps
+ * cripto, porque el diseño nuevo está pensado para fondo oscuro.
  * dynamicColor: en Android 12+ podría coger los colores del fondo de pantalla del
- * usuario ("Material You"). Lo ponemos en FALSE para que la app se vea siempre
- * con NUESTRO naranja, igual que en los mockups.
+ * usuario ("Material You"). Lo dejamos en FALSE para que se vea siempre NUESTRO naranja.
  */
 @Composable
 fun MoneraTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

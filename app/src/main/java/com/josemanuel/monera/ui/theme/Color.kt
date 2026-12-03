@@ -50,19 +50,24 @@ val TextoSobreSuperficieVarianteClaro = Color(0xFF51453A)
 val BordeClaro = Color(0xFF837468)                // borde de los OutlinedTextField
 val BordeVarianteClaro = Color(0xFFD5C3B5)        // divisores
 
-// ===================== TEMA OSCURO =====================
-// En oscuro se usan tonos MÁS CLAROS de los mismos colores para que destaquen
-// sobre el fondo oscuro.
+// ===================== TEMA OSCURO (REDISEÑO "APP CRIPTO") =====================
+// CAMBIO (rediseño): estos colores salen del mockup "Monera · Rediseño cripto".
+// Fondo casi negro y cálido, tarjetas en gris oscuro y el naranja como color principal.
+// En oscuro el naranja es MÁS CLARO (#FF9A3D) que en claro (#8B5000) para que destaque
+// y se lea bien sobre el fondo negro.
 
-val NaranjaPrimarioOscuro = Color(0xFFFFB870)
-val SobreNaranjaPrimarioOscuro = Color(0xFF4A2800)
-val NaranjaContenedorOscuro = Color(0xFF693C00)
-val SobreNaranjaContenedorOscuro = Color(0xFFFFDCBE)
+val NaranjaPrimarioOscuro = Color(0xFFFF9A3D)          // botones, cifras destacadas
+val SobreNaranjaPrimarioOscuro = Color(0xFF2A1300)     // texto encima del botón naranja
+val NaranjaContenedorOscuro = Color(0xFF4A2A0C)        // naranja oscuro para fondos suaves
+val SobreNaranjaContenedorOscuro = Color(0xFFFFD9B8)
 
+// NUEVO: en Material 3 la "pastilla" de la pestaña activa de la NavigationBar y los
+// FilterChip seleccionados usan el rol SECONDARY CONTAINER. Le damos el mismo naranja
+// oscuro para que la pestaña activa se vea naranja, como en el mockup.
 val MarronSecundarioOscuro = Color(0xFFE1C1A4)
 val SobreMarronSecundarioOscuro = Color(0xFF402C18)
-val MarronContenedorOscuro = Color(0xFF59422C)
-val SobreMarronContenedorOscuro = Color(0xFFFFDDC1)
+val MarronContenedorOscuro = Color(0xFF4A2A0C)
+val SobreMarronContenedorOscuro = Color(0xFFFFD9B8)
 
 val OlivaTerciarioOscuro = Color(0xFFC0CC9A)
 val SobreOlivaTerciarioOscuro = Color(0xFF2B3410)
@@ -71,15 +76,23 @@ val SobreOlivaContenedorOscuro = Color(0xFFDCE8B4)
 
 val RojoErrorOscuro = Color(0xFFFFB4AB)
 val SobreRojoErrorOscuro = Color(0xFF690005)
-val RojoErrorContenedorOscuro = Color(0xFF93000A)
-val SobreRojoErrorContenedorOscuro = Color(0xFFFFDAD6)
+val RojoErrorContenedorOscuro = Color(0xFF5C1A14)      // fondo del botón Eliminar
+val SobreRojoErrorContenedorOscuro = Color(0xFFFFDAD5)
 
-val FondoOscuro = Color(0xFF18120C)
-val TextoSobreFondoOscuro = Color(0xFFEDE0D6)
-val SuperficieVarianteOscuro = Color(0xFF51453A)
-val TextoSobreSuperficieVarianteOscuro = Color(0xFFD5C3B5)
-val BordeOscuro = Color(0xFF9D8E81)
-val BordeVarianteOscuro = Color(0xFF51453A)
+val FondoOscuro = Color(0xFF110E0C)                    // fondo casi negro y cálido
+val TextoSobreFondoOscuro = Color(0xFFF5EFEA)
+val SuperficieVarianteOscuro = Color(0xFF262019)
+val TextoSobreSuperficieVarianteOscuro = Color(0xFFB3A89F) // texto gris secundario
+val BordeOscuro = Color(0xFF4A413A)                    // borde de los OutlinedTextField
+val BordeVarianteOscuro = Color(0xFF332C26)            // divisores y bordes finos
+
+// NUEVO: los "surface container" son los grises de las tarjetas y barras.
+// Card usa surfaceContainerHighest y NavigationBar usa surfaceContainer, así que
+// cambiando estos roles TODAS las Card de la app pasan a gris oscuro sin tocarlas una a una.
+val TarjetaOscuro = Color(0xFF1C1815)                  // Card (surfaceContainerHighest)
+val TarjetaAltaOscuro = Color(0xFF262019)              // cajitas dentro de las Card
+val BarraOscuro = Color(0xFF1A1613)                    // NavigationBar (surfaceContainer)
+val SuperficieBajaOscuro = Color(0xFF161210)
 
 // ===================== COLORES PROPIOS DE LA APP =====================
 // Material 3 no tiene roles para "compra", "venta" o "ganancia", así que los
@@ -90,9 +103,13 @@ val ChipCompra = Color(0xFFD6E3FF)        // fondo de la etiqueta "Compra" (azul
 val ChipVenta = Color(0xFFC2EDE3)         // fondo de la etiqueta "Venta" (verde agua suave)
 val TextoChip = Color(0xFF1B1B1F)         // texto encima de esos chips
 
-val VerdeGanancia = Color(0xFF2E7D32)     // balance positivo
-val RojoPerdida = Color(0xFFBA1A1A)       // balance negativo (mismo rojo que el error)
+// CAMBIO (rediseño): verde y rojo más claros para que se lean sobre el fondo oscuro.
+// Se usan en el importe de la lista: venta en verde (+, dinero que vuelve) y compra en rojo (−).
+val VerdeGanancia = Color(0xFF5BD68A)
+val RojoPerdida = Color(0xFFFF8A80)
 
-// Texto/flecha del tipo de operación en la tarjeta de la lista (variante 1 del mockup)
-val ColorCompra = Color(0xFF2B5EA7)       // azul: dinero que entra en cripto
-val ColorVenta = Color(0xFF00796B)        // verde azulado: venta
+// CAMBIO (rediseño): texto y fondo de la "pastilla" Compra / Venta, versión oscura.
+val ColorCompra = Color(0xFF8DB6FF)       // azul claro
+val ColorVenta = Color(0xFF4FD1B2)        // verde azulado
+val FondoCompra = Color(0xFF1B2740)       // NUEVO: fondo de la pastilla "Compra"
+val FondoVenta = Color(0xFF0F3029)        // NUEVO: fondo de la pastilla "Venta"
