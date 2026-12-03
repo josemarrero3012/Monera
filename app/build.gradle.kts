@@ -42,6 +42,11 @@ android {
 }
 
 dependencies {
+    //Núcleo del cliente HTTP Retrofit
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+
+    //Convertidor automático JSON <-> Data Classes (Gson)
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
     implementation("androidx.compose.material:material-icons-core")
     implementation(libs.androidx.annotation)
