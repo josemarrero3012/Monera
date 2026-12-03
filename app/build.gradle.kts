@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.androidx.compose.foundation.layout)
 
     implementation(libs.androidx.material3)
+    implementation(libs.firebase.appdistribution.gradle)
     // Componentes del ORM Room (Versión 2.8.5)
     val roomVersion = "2.8.5"
     implementation("androidx.room:room-runtime:$roomVersion")
