@@ -35,7 +35,6 @@ sealed class Ruta(val path: String, val label: String, val icon: ImageVector) {
         label = "Detalles",
         icon = Icons.Filled.Info
     ) {
-        //Función que construye la ruta en base a un id
         fun crearRuta(operacionId: Int) ="detalle/$operacionId"
     }
 

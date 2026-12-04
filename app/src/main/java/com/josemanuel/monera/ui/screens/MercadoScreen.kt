@@ -29,12 +29,10 @@ import com.josemanuel.monera.viewmodel.MercadoViewModel
 @Composable
 fun MercadoScreen(viewModel: MercadoViewModel) {
 
-    // 1. Convertimos el StateFlow del ViewModel en estado de Compose
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(modifier = Modifier.fillMaxSize()) {
 
-        // 2. Un caso por cada estado. Box con weight(1f) ocupa todo menos la atribución de abajo
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -72,7 +70,6 @@ fun MercadoScreen(viewModel: MercadoViewModel) {
             }
         }
 
-        // 3. Atribución que pide la API gratuita de CoinGecko
         Text(
             text = "Datos de CoinGecko",
             style = MaterialTheme.typography.labelSmall,
@@ -86,7 +83,6 @@ fun MercadoScreen(viewModel: MercadoViewModel) {
 
 @Composable
 fun TarjetaMoneda(moneda: MonedaMercado) {
-    // Bonus: verde si sube, rojo si baja
     val colorCambio = if (moneda.porcentajeCambio24h >= 0) VerdeGanancia else RojoPerdida
 
     Card(modifier = Modifier.fillMaxWidth()) {

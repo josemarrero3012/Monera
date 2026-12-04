@@ -2,7 +2,6 @@ package com.josemanuel.monera.data
 
 import androidx.compose.ui.graphics.Color
 
-//Le pido a la IA las criptomonedas que voy a usar
 enum class Criptomoneda(val nombre: String, val simbolo: String, val color: Color) {
     BITCOIN("Bitcoin", "BTC", Color(0xFFF7931A)),
     ETHEREUM("Ethereum", "ETH", Color(0xFF627EEA)),
