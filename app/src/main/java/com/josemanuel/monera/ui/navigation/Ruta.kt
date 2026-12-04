@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Ruta(val path: String, val label: String, val icon: ImageVector) {
@@ -37,4 +38,10 @@ sealed class Ruta(val path: String, val label: String, val icon: ImageVector) {
         //Función que construye la ruta en base a un id
         fun crearRuta(operacionId: Int) ="detalle/$operacionId"
     }
+
+    object MercadoScreen : Ruta (
+        path = "mercado",
+        label = "Mercado",
+        icon = Icons.Default.ShoppingCart
+    )
 }

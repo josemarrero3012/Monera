@@ -49,6 +49,9 @@ import com.josemanuel.monera.viewmodel.DetalleOperacionViewModelFactory
 import com.josemanuel.monera.viewmodel.OperacionViewModel
 import com.josemanuel.monera.viewmodel.OperacionViewModelFactory
 import kotlinx.coroutines.launch
+import com.josemanuel.monera.ui.screens.MercadoScreen
+import com.josemanuel.monera.viewmodel.MercadoViewModel
+import com.josemanuel.monera.viewmodel.MercadoViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,6 +97,7 @@ fun MoneraApp(viewModel: OperacionViewModel) {
         Ruta.PerfilScreen.path -> "Mi perfil"
         Ruta.FormularioNuevaOperacionScreen.path -> "Nueva operación"
         Ruta.ListaOperacionesScreen.path -> "Mis operaciones"
+        Ruta.MercadoScreen.path -> "Mercado"
         else -> "Detalle"
     }
 
@@ -136,7 +140,7 @@ fun MoneraApp(viewModel: OperacionViewModel) {
         },
         bottomBar = {
             NavigationBar {
-                listOf(Ruta.PerfilScreen, Ruta.ListaOperacionesScreen, Ruta.FormularioNuevaOperacionScreen).forEach { ruta ->
+                listOf(Ruta.PerfilScreen, Ruta.MercadoScreen, Ruta.ListaOperacionesScreen, Ruta.FormularioNuevaOperacionScreen).forEach { ruta ->
                     NavigationBarItem(
                         // CAMBIO (rediseño): desde el detalle seguimos marcando "Mis operaciones",
                         // porque el detalle es una pantalla "hija" de la lista.
@@ -252,6 +256,14 @@ fun MoneraApp(viewModel: OperacionViewModel) {
                         onVolver = { navController.popBackStack() }, // quita el detalle de la pila y vuelve a la lista
                         onEditar = { }                               // se conectará en la Parte 2 (Editar)
                     )
+                }
+
+                composable(Ruta.MercadoScreen.path) {
+                    val app = LocalContext.current.applicationContext as MoneraApplication
+                    val mercadoViewModel: MercadoViewModel =
+                        viewModel(factory = MercadoViewModelFactory(app.mercadoRepositorio))
+
+                    MercadoScreen(viewModel = mercadoViewModel)
                 }
             }
         }
