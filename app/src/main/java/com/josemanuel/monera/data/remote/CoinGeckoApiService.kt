@@ -1,12 +1,16 @@
 package com.josemanuel.monera.data.remote
 
+import com.josemanuel.monera.data.Criptomoneda
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Query
 
 interface CoinGeckoApiService {
-    @GET("coins/markets?vs_currency=eur&ids=bitcoin,ethereum,tether,binancecoin,solana,ripple,usd-coin,cardano,dogecoin,tron,polkadot,chainlink,avalanche-2,litecoin,polygon-ecosystem-token,shiba-inu,stellar,monero")
-    suspend fun obtenerMonedas(): List<MonedaMercadoDto>
+    @GET("coins/markets?vs_currency=eur")
+    suspend fun obtenerMonedas(
+        @Query("ids") ids: String = Criptomoneda.idsCoinGecko
+    ): List<MonedaMercadoDto>
 }
 
 object ApiClient {

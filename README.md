@@ -13,12 +13,12 @@ Está hecha en Kotlin con Jetpack Compose y Material 3, siguiendo la arquitectur
 ## Qué hace
 
 - **Mi perfil:** tarjeta de resumen con el reparto de las criptomonedas y estadísticas de las operaciones.
-- **Mercado:** precios en euros de 18 criptomonedas, obtenidos de la API pública de CoinGecko.
+- **Mercado:** precios en euros de 25 criptomonedas, obtenidos de la API pública de CoinGecko.
 - **Mis operaciones:** lista de compras y ventas agrupada por mes, con filtros para ver todas, solo compras o solo ventas.
 - **Nueva operación:** formulario para elegir la criptomoneda, el importe en euros, el precio por unidad y la fecha. La app calcula las unidades.
 - **Detalle:** cada operación se puede consultar y eliminar, con confirmación antes de borrar.
 
-Admite 18 criptomonedas, entre ellas Bitcoin, Ethereum, Solana, XRP, Cardano y Monero. Funciona en móvil y en tablet.
+Admite 25 criptomonedas, entre ellas Bitcoin, Ethereum, Solana, XRP, Cardano, Monero y Bittensor (TAO), cada una con su icono oficial. Funciona en móvil y en tablet.
 
 ## Con qué está hecha
 
